@@ -89,6 +89,17 @@ Instead of including `sqlContent` in every request, you can point the service at
 npx ts-node src/cli/index.ts --init-sql-file ./schema.sql generation:generate '{"connectionInfo":{"type":"pglite","databaseId":"mydb"}}'
 ```
 
+CLI output is machine-readable: incidental service logs go to stderr and only the
+result JSON is written to stdout. Use `-o/--output <path>` to write the result to
+a file instead:
+
+```bash
+node build/cli/index.js query:execute -f body.json --init-sql-file ./schema.sql -o result.json
+```
+
+`query:execute` returns `{ rows, rowCount, columns }`; `columns` is derived from
+the first row so consumers do not need to post-process the result.
+
 **Example — Docker:**
 ```bash
 docker run -p 3000:3000 \
