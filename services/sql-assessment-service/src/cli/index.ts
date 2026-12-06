@@ -33,6 +33,7 @@ function printHelp(routes: CLIRoute[]) {
 		'',
 		'Options:',
 		'  -f, --file <path>              Read JSON body from file',
+		'  -o, --output <path>            Write the result JSON to a file',
 		'  --stdin                        Read JSON body from stdin',
 		'  --list                         List all commands',
 		'  --init-sql-file <path>         SQL file used to initialise a PGlite database',
@@ -85,7 +86,13 @@ export function resolveInitSqlFile(args: string[]): string | undefined {
 }
 
 /** Flags that consume the following token as their value. */
-const FLAGS_WITH_VALUES = new Set(['--init-sql-file', '-f', '--file']);
+const FLAGS_WITH_VALUES = new Set([
+	'--init-sql-file',
+	'-f',
+	'--file',
+	'-o',
+	'--output',
+]);
 
 /**
  * Scans args (from index 1, after the command) and returns the first token
@@ -107,13 +114,27 @@ export function resolvePositionalBody(args: string[]): string | undefined {
 	return undefined;
 }
 
+/** Resolves the result output file path from -o / --output. */
+export function resolveOutputPath(args: string[]): string | undefined {
+	const shortIdx = args.indexOf('-o');
+	const idx = shortIdx !== -1 ? shortIdx : args.indexOf('--output');
+	if (idx === -1) return undefined;
+	const value = args[idx + 1];
+	if (!value || value.startsWith('-')) {
+		throw new Error('-o/--output requires a path argument.');
+	}
+	return path.resolve(value);
+}
+
 async function main() {
 	const args = process.argv.slice(2);
 
 	// ── Resolve --init-sql-file early so it feeds buildRouteTable ────────────
 	let initSqlFile: string | undefined;
+	let outputPath: string | undefined;
 	try {
 		initSqlFile = resolveInitSqlFile(args);
+		outputPath = resolveOutputPath(args);
 	} catch (e) {
 		console.error((e as Error).message);
 		process.exit(1);
@@ -172,8 +193,24 @@ async function main() {
 		}
 	}
 
-	const result = await invokeHandler(route.handler, body);
-	console.log(JSON.stringify(result.data, null, 2));
+	// Keep stdout machine-readable: incidental business logs go to stderr while
+	// only the final result is written to stdout.
+	const originalLog = console.log;
+	console.log = (...logArgs: unknown[]) => {
+		console.error(...logArgs);
+	};
+	let result: Awaited<ReturnType<typeof invokeHandler>>;
+	try {
+		result = await invokeHandler(route.handler, body);
+	} finally {
+		console.log = originalLog;
+	}
+	const serialized = `${JSON.stringify(result.data, null, 2)}\n`;
+	if (outputPath) {
+		fs.writeFileSync(outputPath, serialized, 'utf-8');
+	} else {
+		process.stdout.write(serialized);
+	}
 	process.exit(result.statusCode >= 400 ? 1 : 0);
 }
 
