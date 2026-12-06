@@ -563,6 +563,7 @@ import path from 'path';
  *       required:
  *         - rows
  *         - rowCount
+ *         - columns
  *       properties:
  *         rows:
  *           type: array
@@ -574,6 +575,19 @@ import path from 'path';
  *           type: integer
  *           description: Number of rows returned.
  *           example: 42
+ *         columns:
+ *           type: array
+ *           description: Columns derived from the first row.
+ *           items:
+ *             type: object
+ *             required: [name, label, field]
+ *             properties:
+ *               name:
+ *                 type: string
+ *               label:
+ *                 type: string
+ *               field:
+ *                 type: string
  */
 
 const swaggerDefinition: swaggerJsdoc.Options['definition'] = {

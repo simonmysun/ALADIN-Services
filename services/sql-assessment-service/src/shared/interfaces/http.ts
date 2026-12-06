@@ -204,11 +204,22 @@ export interface IRequestQueryOptions {
 	languageCode?: string;
 }
 
+export interface QueryColumn {
+	/** Machine-readable column name. */
+	name: string;
+	/** Human-readable label; currently the same as `name`. */
+	label: string;
+	/** Field name used by table/column consumers. */
+	field: string;
+}
+
 export interface QueryExecutionResult {
 	/** Rows returned by the query. Each row is a plain key→value object. */
 	rows: Record<string, unknown>[];
 	/** Number of rows returned. */
 	rowCount: number;
+	/** Columns derived from the first row; empty when the result is empty. */
+	columns: QueryColumn[];
 }
 
 /**

@@ -148,9 +148,15 @@ describe('QueryExecutionController — PGlite path', () => {
 			const result = json.mock.calls[0][0] as {
 				rows: unknown[];
 				rowCount: number;
+				columns: unknown[];
 			};
 			expect(result.rowCount).toBe(2);
 			expect(result.rows).toHaveLength(2);
+			expect(result.columns).toEqual([
+				{ name: 'id', label: 'id', field: 'id' },
+				{ name: 'name', label: 'name', field: 'name' },
+				{ name: 'price', label: 'price', field: 'price' },
+			]);
 		});
 
 		it('returns empty rows when WHERE matches nothing', async () => {
