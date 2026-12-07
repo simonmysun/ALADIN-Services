@@ -41,6 +41,11 @@ describe('QueryExecutionService', () => {
             expect(result.rowCount).toBe(3);
             expect(result.rows).toHaveLength(3);
             expect(result.rows[0]).toHaveProperty('category_name');
+            expect(result.columns).toContainEqual({
+                name: 'category_name',
+                label: 'category_name',
+                field: 'category_name',
+            });
         });
 
         it('returns an empty rows array when no rows match the WHERE clause', async () => {
@@ -50,6 +55,7 @@ describe('QueryExecutionService', () => {
             );
             expect(result.rowCount).toBe(0);
             expect(result.rows).toEqual([]);
+            expect(result.columns).toEqual([]);
         });
 
         it('executes a query with a JOIN and returns combined rows', async () => {

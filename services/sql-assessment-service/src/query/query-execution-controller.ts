@@ -31,7 +31,7 @@ import { DatabaseService } from '../database/database-service';
  *   { connectionInfo, query, languageCode? }
  *
  * Success response (200):
- *   { rows: Record<string, unknown>[], rowCount: number }
+ *   { rows: Record<string, unknown>[], rowCount: number, columns: QueryColumn[] }
  *
  * Error responses:
  *   400 – missing / invalid input, unregistered DB, non-SELECT or unparseable query

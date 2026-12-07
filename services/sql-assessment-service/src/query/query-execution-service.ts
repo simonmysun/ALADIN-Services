@@ -1,6 +1,6 @@
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AST, Parser } from 'node-sql-parser';
-import { QueryExecutionResult } from '../shared/interfaces/http';
+import { QueryColumn, QueryExecutionResult } from '../shared/interfaces/http';
 import { t, SupportedLanguage } from '../shared/i18n';
 
 /**
@@ -45,7 +45,7 @@ export class QueryExecutionService {
 		const queryRunner = dataSource.createQueryRunner();
 		try {
 			const rows: Record<string, unknown>[] = await queryRunner.query(trimmed);
-			return { rows, rowCount: rows.length };
+			return { rows, rowCount: rows.length, columns: deriveColumns(rows) };
 		} catch (err) {
 			const detail =
 				err instanceof QueryFailedError
@@ -87,7 +87,7 @@ export class QueryExecutionService {
 		try {
 			const result = await db.query(trimmed);
 			const rows = result.rows as Record<string, unknown>[];
-			return { rows, rowCount: rows.length };
+			return { rows, rowCount: rows.length, columns: deriveColumns(rows) };
 		} catch (err) {
 			const detail = err instanceof Error ? err.message : String(err);
 			throw new QueryExecutionError(
@@ -133,6 +133,13 @@ export class QueryExecutionService {
 			);
 		}
 	}
+}
+
+/** Derives display columns from the first result row. */
+export function deriveColumns(rows: Record<string, unknown>[]): QueryColumn[] {
+	const first = rows[0];
+	if (!first) return [];
+	return Object.keys(first).map((name) => ({ name, label: name, field: name }));
 }
 
 // ---------------------------------------------------------------------------
