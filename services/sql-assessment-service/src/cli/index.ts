@@ -209,7 +209,12 @@ async function main() {
 	if (outputPath) {
 		fs.writeFileSync(outputPath, serialized, 'utf-8');
 	} else {
-		process.stdout.write(serialized);
+		await new Promise<void>((resolve, reject) => {
+			process.stdout.write(serialized, (error) => {
+				if (error) reject(error);
+				else resolve();
+			});
+		});
 	}
 	process.exit(result.statusCode >= 400 ? 1 : 0);
 }
